@@ -1,0 +1,280 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CueProof • Game audio check by Index Finch</title>
+<style>
+:root{--paper:#f5f4ed;--panel:#fffef9;--ink:#182f2c;--muted:#596965;--edge:#d4d9d0;--teal:#086e63;--orange:#b04116;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:0;background:transparent;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #3a7dad;outline-offset:3px}
+button:active{transform:translateY(1px)}
+main{width:min(1080px,92%);margin:auto}
+.flex,.brand,.action{display:flex;align-items:center;gap:12px}
+.flex{justify-content:space-between}
+header{padding:22px 0 19px;border-bottom:1px solid var(--edge)}
+.brand{font-size:24px;letter-spacing:-1px;font-weight:750;gap:9px}
+.brand span{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:3px;padding-left:14px;border-left:1px solid #bec9c0}
+.meta{font:600 11px/1.45 var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.intro{margin:32px 0 24px;align-items:end}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4vw,46px);letter-spacing:-.05em;line-height:1.14}
+.intro p{margin-top:6px;color:var(--muted)}
+.action{border-radius:7px;font-size:15px;font-weight:650;gap:10px;padding:12px 18px;background:var(--ink);color:var(--panel);white-space:nowrap}
+.action:hover,.play:hover{filter:brightness(1.2)}
+.icon{display:block;width:0;height:0;border:6px solid transparent;border-left:10px solid currentColor;border-right:0}
+[aria-pressed=true] .icon{height:11px;width:10px;background:currentColor;border:0}
+.console{display:grid;grid-template-columns:25% minmax(0,1fr);border:1px solid #c9cfc6;border-radius:14px;background:var(--panel);overflow:hidden;box-shadow:0 3px 8px #34403307,0 16px 36px #34403305}
+nav{background:#ebece4;border-right:1px solid var(--edge)}
+nav h2,.paneltop{padding:0 23px;height:58px;border-bottom:1px solid var(--edge)}
+nav h2 span{font-weight:500;letter-spacing:0}
+.cue{width:100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:left;padding:19px 22px;gap:3px 16px;border-bottom:1px solid var(--edge)}
+.cue:hover{background:#dfe5db}
+.cue[aria-current=true]{background:var(--ink);color:#fff}
+.cue[aria-current=true] small,.cue[aria-current=true] .num{color:#e0ece5}
+.cue[aria-current=true] .flag{color:#ffa975}
+.cue[aria-current=true] .flag.ok{color:#87ded0}
+.cue b{font:600 16px/1.4 var(--mono)}
+.cue small{color:var(--muted);font-size:14px;grid-column:2/-1}
+.num{font:12px var(--mono);color:var(--muted)}
+.cue.hearing .num{color:transparent;background:linear-gradient(var(--teal),var(--teal)) center/10px 10px no-repeat}
+.cue.hearing[aria-current=true] .num{background-image:linear-gradient(#8be2d3,#8be2d3)}
+.flag{color:var(--orange);font-size:16px;line-height:1;font-weight:700}
+.ok{color:var(--teal)}
+.note{padding:22px 23px;color:var(--muted);font-size:14px}
+.note strong{color:var(--ink);display:block;margin-bottom:4px}
+.paneltop h2{font:600 18px var(--mono);letter-spacing:-.03em}
+.format{font:12px var(--mono);color:var(--muted)}
+.tracks{padding:18px 24px 23px}
+.track,.ticks{display:grid;grid-template-columns:129px minmax(0,1fr);align-items:center;gap:18px}
+.track{margin-top:12px}
+.ticks>div{display:flex;justify-content:space-between;grid-column:2;font:11px var(--mono);color:var(--muted);padding-left:21px}
+.play{display:flex;align-items:center;gap:11px;text-align:left;line-height:1.4;font-size:14px;color:var(--muted);padding:7px 0;border-radius:6px}
+.play b{display:block;font-weight:700;font-size:15px;color:var(--ink)}
+.round{display:grid;place-items:center;height:40px;width:40px;background:var(--teal);color:white;border-radius:50%;flex:none}
+.track.b .round{background:var(--orange)}
+.round .icon{margin-left:2px}
+.scope{position:relative;padding-left:21px;font:11px var(--mono);color:var(--muted)}
+.scope:before,.scope:after{position:absolute;left:0;content:'L';top:25%;transform:translateY(-50%)}
+.scope:after{content:'R';top:75%}
+canvas{display:block;width:100%;height:108px;border-radius:4px;background:#edf4ef}
+.b canvas{background:#fff1e7}
+.scan{position:absolute;left:21px;right:0;inset-block:0;overflow:hidden;pointer-events:none}
+.scan i{height:100%;border-left:2px solid var(--ink);position:absolute;display:none}
+.finding{padding:20px 24px 22px;border-top:1px solid var(--edge)}
+.finding h3{font-size:21px;letter-spacing:-.025em;line-height:1.25}
+.finding a{font-size:13px;color:var(--teal);text-underline-offset:3px;white-space:nowrap}
+.finding p{font-size:15px;margin:7px 0 15px;color:#42534e;max-width:76ch}
+table{width:100%;text-align:center;font:13px/1.6 var(--mono);border-collapse:collapse}
+td,th{padding:3px;border-block-start:1px solid #e4e7df;font-weight:500}
+th{color:var(--muted);font-size:12px}
+tr>*:first-child{text-align:left;white-space:nowrap;padding-right:9px}
+th[scope=row]{font-weight:650;color:var(--teal)}
+tr:last-child>th{color:var(--orange)}
+mark{padding:2px 6px;border-radius:4px;background:#c8e9dc;color:#044f44;font-weight:650}
+tr:last-child mark{background:#ffdfc9;color:#93340f}
+footer{font-size:13px;color:var(--muted);margin:17px 0 30px}
+#error{color:var(--orange);margin-bottom:12px}
+#error:empty{display:none}
+@media(max-width:930px){
+ .cue{gap:3px 9px;padding-inline:15px}
+ .note,nav h2{padding-inline:15px}
+ .track,.ticks{grid-template-columns:116px 1fr;gap:9px}
+ .tracks,.finding,.paneltop{padding-inline:18px}
+ .format{font-size:11px}
+}
+@media(max-width:780px){
+ .intro{flex-wrap:wrap;align-items:center;margin:20px 0 16px}
+ .intro p{font-size:14px}
+ .action{padding:10px 14px;font-size:14px}
+ .console{display:block}
+ nav{border-right:0}
+ nav h2.flex,.note{display:none}
+ #cues{display:grid;grid-template-columns:1fr 1fr}
+ .cue{padding:11px 15px}
+ .cue:nth-child(odd){border-right:1px solid var(--edge)}
+ .cue b{font-size:15px}
+ .cue small{font-size:13px;grid-column:1/-1}
+ header{padding:14px 0}
+ .paneltop{height:47px}
+ .tracks,.finding{padding:14px}
+ .paneltop{padding-inline:14px}
+ canvas{height:86px}
+ .finding h3{font-size:19px}
+ .finding p{font-size:14px}
+ .finding a{font-size:12px}
+ .paneltop h2{font-size:15px}
+ footer.flex{display:block}
+ footer span{display:block;margin-bottom:5px}
+}
+@media(max-width:510px){
+ main{width:94%}
+ .brand{font-size:20px;gap:6px}
+ .brand span{display:none}
+ .meta{font-size:10px}
+ .cue{padding:10px 12px;gap:1px 7px}
+ .cue b{font-size:14px}
+ .track,.ticks{gap:2px;grid-template-columns:72px 1fr}
+ .play{flex-direction:column;gap:4px;font-size:12px;padding:0;align-items:start}
+ .play b{font-size:13px}
+ .round{width:32px;height:32px}
+ .tracks,.finding{padding:12px}
+ .scope{padding-left:13px}
+ .scan{left:13px}
+ .ticks>div{padding-left:13px;font-size:10px}
+ .track{margin-top:7px}
+ .paneltop{padding-inline:12px}
+ .format{font-size:10px}
+ .finding .flex{flex-wrap:wrap;gap:4px 10px}
+ th,td{font-size:11px;padding:4px 2px}
+ mark{padding:2px 4px}
+ .num{font-size:11px}
+}
+@media(max-width:390px){.format span{display:none}.cue .num{display:none}.cue{grid-template-columns:1fr auto}.finding h3{font-size:17px}}
+</style>
+</head>
+<body>
+<main>
+<header class="flex">
+ <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#086e63"/><path d="M6 14v4m5-9v14m5-18v22m5-16v10m5-7v4" stroke="#fffef9" stroke-width="2.3" stroke-linecap="round"/></svg>CueProof <span>by Index Finch</span></div>
+ <div class="meta">Synthetic demo</div>
+</header>
+<div class="intro flex">
+ <div><h1>Game audio check</h1><p>Choose a cue to compare the intended sound with the exported WAV.</p></div>
+ <button id="all" class="action" aria-pressed="false"><i class="icon"></i><span>Play all intended</span></button>
+</div>
+<p id="error" role="alert"></p>
+<div class="console">
+ <nav aria-label="Game cues">
+  <h2 class="flex meta">Cue sheet <span>4 WAV files</span></h2>
+  <div id="cues"></div>
+  <p class="note"><strong id="count"></strong>All four exports are the right length. The sample check catches what a duration check misses.</p>
+ </nav>
+ <section aria-label="Compare stereo clips">
+  <div class="paneltop flex"><h2 id="name"></h2><div class="format">48 kHz · 16-bit · Stereo<span> · 14,400 frames</span></div></div>
+  <div class="tracks">
+   <div class="ticks"><div><span>0 ms</span><span>100</span><span>200</span><span>300 ms</span></div></div>
+   <div class="track">
+    <button class="play" aria-pressed="false" aria-label="Play A, intended sound"><span class="round"><i class="icon"></i></span><span><b>Play A</b>Intended</span></button>
+    <div class="scope"><canvas role="img" aria-label="Intended stereo waveform"></canvas><div class="scan"><i></i></div></div>
+   </div>
+   <div class="track b">
+    <button class="play" aria-pressed="false" aria-label="Play B, exported sound"><span class="round"><i class="icon"></i></span><span><b>Play B</b>Exported</span></button>
+    <div class="scope"><canvas role="img" aria-label="Exported stereo waveform"></canvas><div class="scan"><i></i></div></div>
+   </div>
+  </div>
+  <div class="finding" aria-live="polite">
+   <div class="flex"><h3 id="verdict"></h3><a id="receipt" target="_blank" rel="noopener">View receipt (JSON) <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="M1 9l8-8M2 1h7v7"/></svg></a></div>
+   <p id="detail"></p>
+   <table aria-label="First five frames, left and right sample values"></table>
+  </div>
+ </section>
+</div>
+<footer class="flex"><span>CueProof by Index Finch · Original synthetic audio</span><span>Each frame holds one left and one right sample.</span></footer>
+</main>
+<script>
+'use strict';
+const {rows,sounds,rate} = /*FIXTURE*/;
+const $ = query => document.querySelector(query);
+const buttons = [...document.querySelectorAll('.play')];
+const pcm = sounds.map(wav => new DataView(Uint8Array.from(atob(wav), c=>c.charCodeAt(0)).buffer,44));
+const sample = (id,i,ch) => pcm[id].getInt16(4*i+2*ch,true);
+const labels = {
+ 'exact':['Exact match','Every frame matches','Both channels match the intended sound from start to finish. The first five frames below show identical pairs of sample values.'],
+ 'wrong-window':['Wrong cue','Wrong sound in this file','This export matches the entire sound in '+rows.find(r=>r.code==='wrong-window').source+' instead. Listen for the rising tone in B. The samples first differ at frame 1.'],
+ 'one-frame-late':['One frame late','One frame late','The cut is 20.83 microseconds late. You may hear no difference. The highlighted pair shows that B starts with the second frame of A.'],
+ 'channels-swapped':['Channels swapped','Left and right swapped','With headphones, listen for the first note switching sides. The left and right numbers trade places in every pair, starting with the first nonzero sound.']
+};
+const audio = new Audio();
+let current=rows.findIndex(r=>r.code==='one-frame-late'), session=0, raf, wait;
+const cues = rows.map(({name,code},i)=>{
+ const btn = document.createElement('button'), good = code==='exact';
+ btn.className='cue';
+ btn.innerHTML='<span class="num">0'+(i+1)+'</span><b>'+name+'</b><span aria-hidden="true" class="flag '+(good?'ok':'')+'">'+(good?'✓':'!')+'</span><small>'+labels[code][0]+'</small>';
+ btn.onclick=()=>{stop();select(i)};
+ $('#cues').append(btn);
+ return btn;
+});
+$('#count').textContent=rows.filter(r=>r.code!=='exact').length+' of '+rows.length+' need review';
+
+// Peak envelopes for the two channels, on the same amplitude scale in both views.
+function wave(canvas,id,color){
+ const w=canvas.width=Math.round(canvas.clientWidth*devicePixelRatio), h=canvas.height=Math.round(canvas.clientHeight*devicePixelRatio);
+ const ctx=canvas.getContext('2d'), frames=pcm[id].byteLength/4;
+ ctx.fillStyle='#264e4120';
+ for(let i=1;i<6;i++)ctx.fillRect(w*i/6,0,devicePixelRatio,h);
+ for(let ch=0;ch<2;ch++){
+  const middle=h*(.25+.5*ch);
+  ctx.fillStyle='#264e4130';ctx.fillRect(0,middle,w,1);
+  ctx.fillStyle=color;
+  for(let x=0;x<w;x++){
+   let lo=0,hi=0;
+   for(let i=Math.floor(x*frames/w);i<Math.floor((x+1)*frames/w);i++){
+    const value=sample(id,i,ch)*h/65536;
+    lo=Math.min(lo,value);hi=Math.max(hi,value);
+   }
+   ctx.fillRect(x,middle-hi,1,Math.max(1,hi-lo));
+  }
+ }
+}
+function render(){
+ wave($('.track canvas'),rows[current].a,'#087668');
+ wave($('.track.b canvas'),rows[current].b,'#c4501e');
+}
+function select(i){
+ current=i;
+ const {name,code,a,b}=rows[i], frames=[0,1,2,3,4];
+ cues.forEach((btn,j)=>btn.setAttribute('aria-current',j===i));
+ $('#name').textContent=name;
+ $('#verdict').textContent=labels[code][1];
+ $('#detail').textContent=labels[code][2];
+ $('#receipt').href='proof/'+code+'.cite.json';
+ $('table').innerHTML='<tr><th>Frame</th>'+frames.map(f=>'<th scope="col">'+f+'</th>').join('')+'</tr>'+
+ [a,b].map((id,r)=>'<tr><th scope="row">'+(r?'B':'A')+' · L/R</th>'+frames.map(f=>{
+   const pair=sample(id,f,0)+'/'+sample(id,f,1);
+   const highlight=code==='one-frame-late'?1-r:1;
+   return '<td>'+(f===highlight?'<mark>'+pair+'</mark>':pair)+'</td>';
+ }).join('')+'</tr>').join('');
+ render();
+}
+function stop(){
+ session++;audio.pause();audio.onended=null;cancelAnimationFrame(raf);clearTimeout(wait);
+ [...buttons,$('#all')].forEach(btn=>btn.setAttribute('aria-pressed','false'));
+ document.querySelectorAll('.scan i').forEach(el=>el.style.display='none');
+ $('#all span').textContent='Play all intended';
+ cues.forEach(btn=>btn.classList.remove('hearing'));
+ $('#error').textContent='';
+}
+function play(side,i,sequence=false){
+ if(sequence)select(i);
+ const btn=sequence?$('#all'):buttons[side], line=document.querySelectorAll('.scan i')[side];
+ const active=++session;
+ audio.src='data:audio/wav;base64,'+sounds[side?rows[i].b:rows[i].a];
+ btn.setAttribute('aria-pressed','true');
+ if(sequence){$('#all span').textContent='Stop · '+(i+1)+' of 4';cues[i].classList.add('hearing')}
+ const follow=()=>{
+  if(active!==session)return;
+  line.style.display='block';line.style.left=(100*audio.currentTime*rate/rows[i].frames)+'%';
+  raf=requestAnimationFrame(follow);
+ };
+ audio.onended=()=>{
+  if(active!==session)return;
+  cancelAnimationFrame(raf);line.style.display='none';cues[i].classList.remove('hearing');
+  if(sequence&&i+1<rows.length)wait=setTimeout(()=>play(0,i+1,true),160);
+  else stop();
+ };
+ audio.play().then(follow).catch(()=>{if(active===session){stop();$('#error').textContent='Audio unavailable. Open studio.html in a browser with sound enabled.'}});
+}
+[...buttons,$('#all')].forEach((btn,i)=>btn.onclick=()=>{
+ const active=btn.getAttribute('aria-pressed')==='true';stop();
+ if(!active)i===2?play(0,0,true):play(i,current);
+});
+select(current);
+window.addEventListener('resize',render);
+</script>
+</body>
+</html>
