@@ -1,0 +1,68 @@
+[
+  {
+    "scenario": "four exports",
+    "name": "draw.wav",
+    "code": "exact",
+    "frames": 14400,
+    "firstMismatch": null,
+    "rule": "rules/exact.md",
+    "citation": "proof/exact.cite.json",
+    "query": "\"Lossless cue match\"",
+    "objectId": "sha256-45dee932acf5a7d0be7ecf640e0f4c02affee94d6fc05265922d22593a79eac1",
+    "receiptId": "qr_cfdf19844f2243d3b6b45dcc",
+    "bundleSha256": "sha256-189ba3e51203a92dfc9f1c5c0e2bfbc2c3bdee35d2eeee4266442ac214a24feb"
+  },
+  {
+    "scenario": "four exports",
+    "name": "lock.wav",
+    "code": "wrong-window",
+    "frames": 14400,
+    "firstMismatch": 1,
+    "source": "draw.wav",
+    "rule": "rules/wrong-window.md",
+    "citation": "proof/wrong-window.cite.json",
+    "query": "\"Substituted take\"",
+    "objectId": "sha256-f221907d51055c14a8c3d26b2d5e5dd4d88525f5aee246d8a38703401781c07a",
+    "receiptId": "qr_5904f3df074b4bd28dc3c22f",
+    "bundleSha256": "sha256-fc8109aaf8d7728627dd0f199129b1f1182289537554ec75e5c989453211d104"
+  },
+  {
+    "scenario": "four exports",
+    "name": "deal.wav",
+    "code": "one-frame-late",
+    "frames": 14400,
+    "firstMismatch": 0,
+    "rule": "rules/one-frame-late.md",
+    "citation": "proof/one-frame-late.cite.json",
+    "query": "\"Late boundary\"",
+    "objectId": "sha256-bd33ef7728ac150db91d99c3400ba3d2c89dae2cd748cdf177700566aac3ff57",
+    "receiptId": "qr_06d62ccd8b49438ebb1ae8ed",
+    "bundleSha256": "sha256-513089d240395210c4d862358404ff9c46515c8efe8ff0d584513fb3caeb8568"
+  },
+  {
+    "scenario": "four exports",
+    "name": "win.wav",
+    "code": "channels-swapped",
+    "frames": 14400,
+    "firstMismatch": 1,
+    "rule": "rules/channels-swapped.md",
+    "citation": "proof/channels-swapped.cite.json",
+    "query": "\"Reversed stereo\"",
+    "objectId": "sha256-0a00c0458075088bd468c2ab37b435fe456167c5e636c79b9b6b5bee20fe433f",
+    "receiptId": "qr_aaec217fabcd4290bd261a0f",
+    "bundleSha256": "sha256-a445931e251df0d0ab72b29634dfb6bc2889410695c0c33be6ce39ce4ca7b5c4"
+  },
+  {
+    "scenario": "omit draw.wav",
+    "name": "draw.wav",
+    "code": "missing",
+    "frames": null,
+    "firstMismatch": null,
+    "rule": "rules/hold.md",
+    "citation": "proof/hold.cite.json",
+    "query": "\"Unresolved delivery\"",
+    "objectId": "sha256-f2dbf93ad23ac079f2a7f0017ef60d1cc7797981da1493080f054cbc84a33de9",
+    "receiptId": "qr_7c445f5ea27c4445a93b35d2",
+    "bundleSha256": "sha256-9ac27de6b1ed5b43255db801d46de5412a9c817140cc6558f2a85ea2bda1d399"
+  }
+]
